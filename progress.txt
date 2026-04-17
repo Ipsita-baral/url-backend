@@ -1,0 +1,28 @@
+✅ COMPLETED: Full Redis Integration (2026-04-14)
+
+1. redis.service.js    — Full feature set: getOrSet, exists, incr, expire, ping, named TTL constants
+                         TTL.SHORT(1m) / MEDIUM(5m) / LONG(30m) / AUTH(1h) / DAY(24h)
+
+2. lead.service.js     — getLeads: per-user paginated cache (5 min, skip on search)
+                       — getLeadById: full document cache (30 min)
+                       — createLead / updateLead / updateLeadStatus / assignLead: invalidate leads:* + lead:{id} + admin_dashboard_stats
+
+3. auth.service.js     — getUserProfile: cached per user (30 min)
+                       — updateProfile / changePassword: bust user:profile + auth:token caches
+
+4. auth.middleware.js  — authenticate: JWT → user cached in Redis (1 hr)
+                         Eliminates MongoDB hit on every authenticated request
+
+5. app.js              — /health endpoint reports live Redis connection status
+
+6. dashboard.controller.js — Uses TTL.MEDIUM constant (was hardcoded 300)
+
+7. doctor.service.js   — getDoctors: paginated list cache (5 min, skip on search)
+                       — getDoctorById: individual document cache (30 min)
+                       — updateDoctorProfile / verifyDoctor / affiliations: invalidate doctors:* + doctor:{id}
+                       — search now also queries registrationNumber
+
+8. hospital.service.js — getHospitals: paginated list cache (5 min, skip on search)
+                       — getHospitalById: individual document cache (30 min)
+                       — updateHospitalProfile / verifyHospital: invalidate hospitals:* + hospital:{id}
+                       — search now also queries address.city
